@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- v86 -->
+  <script src="https://cdn.jsdelivr.net/npm/v86@latest/build/libv86.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      color: #0f0;
+      font-family: monospace;
+    }
+
+    #screen_container {
+      width: 800px;
+      height: 600px;
+      background: black;
+      margin-top: 10px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #log {
+      width: 100%;
+      height: 150px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.8);
+      border-top: 1px solid #333;
+      padding: 10px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="screen_container"></div>
+
+<div id="log">System Log Started...<br></div>
+
+<script>
+  const logBox = document.getElementById("log");
+
+  function log(msg) {
+    logBox.innerHTML += "> " + msg + "<br>";
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  window.onerror = function(message, source, lineno) {
+    log("CRASH: " + message + " (line " + lineno + ")");
+  };
+
+  window.onload = function () {
+    log("Starting emulator...");
+
+    try {
+      const emulator = new V86({
+  wasm_path: "https://cdn.jsdelivr.net/npm/v86@latest/build/v86.wasm",
+
+  screen_container: document.getElementById("screen_container"),
+
+  bios: {
+    url: "https://copy.sh/v86/bios/seabios.bin"
+  },
+
+  vga_bios: {
+    url: "https://copy.sh/v86/bios/vgabios.bin"
+  },
+
+  cdrom: {
+    url: "https://tinycorelinux.net/16.x/x86/release/Core-current.iso"
+  },
+
+  autostart: true,
+  memory_size: 256 * 1024 * 1024,
+
+  bios_settings: {
+    boot_order: 0x213
+  }
+});
+
+      log("Emulator started.");
+      emulator.add_listener("emulator-ready", () => log("Emulator ready"));
+emulator.add_listener("emulator-started", () => log("Emulator running"));
+    } catch (e) {
+      log("ERROR: " + e.message);
+    }
+  };
+</script>
+
+</body>
+</html>
